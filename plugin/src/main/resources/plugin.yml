@@ -1,6 +1,7 @@
 name: ModernTerrainBridge
 main: dev.mangamesyt.modernterrain.bridge.ModernTerrainBridge
 version: '${version}'
-api-version: '1.20'
+api-version: '26.3'
 description: Sends the terrain above y=255 and below y=0 to ModernTerrain clients.
 author: mangamesYT
+website: https://github.com/mangamesYT/modernterrain
