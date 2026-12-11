@@ -24,4 +24,15 @@ public final class Section {
     public static int index(int x, int y, int z) {
         return (y << 8) | (z << 4) | x;
     }
+
+    /** Number of blocks that are not air. Used by the log lines. */
+    public int blockCount() {
+        int count = 0;
+        for (BlockState state : states) {
+            if (state != null && !state.isAir()) {
+                count++;
+            }
+        }
+        return count;
+    }
 }
