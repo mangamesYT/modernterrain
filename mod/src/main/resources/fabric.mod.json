@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "modernterrain",
+  "version": "${version}",
+  "name": "Modern Terrain for 1.16.5",
+  "description": "Renders the terrain above y=255 and below y=0 of a 1.18+ world. The bridge plugin on the server sends that terrain to the client.",
+  "authors": [
+    "mangamesYT"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.mangamesyt.modernterrain.ModernTerrainClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.12.0",
+    "fabric": ">=0.42.0",
+    "minecraft": "1.16.5",
+    "java": ">=8"
+  }
+}
