@@ -18,8 +18,8 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.math.Vec3d;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Draws the received sections as simple textured cubes.
@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TerrainRenderer {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("modernterrain");
+    private static final Logger LOGGER = LogManager.getLogger("modernterrain");
 
     private static final int RENDER_DISTANCE_CHUNKS = 8;
     private static final int MAX_SECTIONS = 1024;
