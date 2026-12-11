@@ -8,7 +8,7 @@ This does not change the 1.16.5 client world. It adds a second path for the
 terrain that ViaBackwards throws away.
 
 ```
-server (1.18+ or newer)          client (1.16.5)
+server (26.3 Paper)              client (1.16.5)
   ViaBackwards  -> old packet  ->  only y 0..255
   ModernTerrainBridge          ->  y < 0 and y > 255 -> mod draws it
 ```
@@ -18,7 +18,7 @@ server (1.18+ or newer)          client (1.16.5)
 | Folder   | What it is |
 | -------- | ---------- |
 | `mod/`   | Fabric mod for Minecraft 1.16.5. Client only. |
-| `plugin/`| Paper plugin for the server. Java 17. |
+| `plugin/`| Paper plugin for the server. Java 25. |
 
 ## Build the mod
 
@@ -36,15 +36,18 @@ with Fabric Loader and **Fabric API 0.42.0+1.16**. Also put **ViaFabric** and
 
 ## Build the plugin
 
+You need **JDK 25** and **Gradle 9** (Paper 26.x runs on Java 25). The jar from
+the GitHub Actions tab works too, so you do not need these on your own computer.
+
 ```bash
 cd plugin
 gradle build
 ```
 
-The jar lands in `plugin/build/libs/modernterrain-bridge-1.0.0.jar`. Put it in
-`plugins/` on a Paper server **1.20 or newer** that already runs ViaVersion and
-ViaBackwards for old clients. The server can be any version from 1.18 up; the
-plugin only reads the terrain that lies outside y 0..255.
+The jar lands in `plugin/build/libs/modernterrain-bridge-1.1.0.jar`. Put it in
+`plugins/` on a Paper server **26.3 or newer** that already runs ViaVersion and
+ViaBackwards for old clients. The plugin only reads the terrain that lies
+outside y 0..255, so any world height works.
 
 ## Settings (`plugin/config.yml`)
 
@@ -72,16 +75,16 @@ The full wire format is in `plugin/.../SectionPayload.java` and
 - **Blocks the 1.16.5 client does not have are swapped.** The mod uses the same
   stand-in blocks as ViaBackwards, so the overlay looks like the normal world:
   deepslate becomes blackstone, tuff becomes cobblestone, calcite becomes
-  polished diorite, copper becomes bricks, and so on. See
-  `mod/.../BlockMapper.java`.
+  polished diorite, copper becomes bricks, sulfur becomes yellow concrete,
+  cinnabar becomes red concrete, and so on. New wood types (pale oak, poplar,
+  cherry, mangrove, bamboo) become oak. Slabs, stairs and walls use the block
+  under them. See `mod/.../BlockMapper.java`.
 - **The terrain is drawn, not simulated.** You cannot stand on it, mine it, or
   hit mobs there. It is a visual overlay. This is a 1.16.5 client limit.
 - No smooth lighting, no biome colours, no entities, no block updates. Sections
   refresh about once a second.
 - The mod draws at most 1024 sections per frame. Use a small
   `view-distance-chunks` value for a slow computer.
-- The plugin skips chunks that are not loaded yet, so it never forces chunk
-  generation and never stalls the server on join.
 - The plugin sends nothing when the world is inside y 0..255, because there is
   nothing extra to send.
 
