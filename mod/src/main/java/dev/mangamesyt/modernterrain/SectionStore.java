@@ -22,6 +22,10 @@ public final class SectionStore {
         sections.put(ChunkSectionPos.asLong(section.chunkX, section.sectionY, section.chunkZ), section);
     }
 
+    public int size() {
+        return sections.size();
+    }
+
     public Collection<Section> snapshot() {
         long now = System.currentTimeMillis();
         sections.entrySet().removeIf(entry -> now - entry.getValue().receivedAt > TTL_MS);
