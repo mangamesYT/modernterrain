@@ -18,6 +18,8 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.math.Vec3d;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Draws the received sections as simple textured cubes.
@@ -27,9 +29,12 @@ import net.minecraft.util.math.Vec3d;
  */
 public final class TerrainRenderer {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger("modernterrain");
+
     private static final int RENDER_DISTANCE_CHUNKS = 8;
     private static final int MAX_SECTIONS = 1024;
     private static final int FULL_BRIGHT = 0xF000F0;
+    private static final long LOG_INTERVAL_MS = 5_000L;
 
     /** Cube corners for the 6 faces, in outside-facing order. */
     private static final int[][] VERTICES = {
@@ -51,10 +56,24 @@ public final class TerrainRenderer {
 
     private static final Map<Block, Sprite> SPRITES = new HashMap<>();
 
+    private static long lastLog;
+    private static long lastDrawn = -1;
+    private static int errors;
+
     private TerrainRenderer() {
     }
 
     public static void render(WorldRenderContext context) {
+        try {
+            renderSections(context);
+        } catch (Throwable t) {
+            if (errors++ < 3) {
+                LOGGER.error("[modernterrain] draw failed, overlay is off", t);
+            }
+        }
+    }
+
+    private static void renderSections(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || context.camera() == null) {
             return;
@@ -79,10 +98,10 @@ public final class TerrainRenderer {
 
         double maxDistance = RENDER_DISTANCE_CHUNKS * 16.0 + 16.0;
         double maxDistanceSquared = maxDistance * maxDistance;
-        int drawn = 0;
+        long drawn = 0;
         try {
             for (Section section : sections) {
-                if (drawn++ >= MAX_SECTIONS) {
+                if (drawn >= MAX_SECTIONS) {
                     break;
                 }
                 double dx = (section.chunkX << 4) + 8.0 - camera.x;
@@ -91,6 +110,7 @@ public final class TerrainRenderer {
                     continue;
                 }
                 drawSection(section, buffer, matrix);
+                drawn++;
             }
         } finally {
             matrices.pop();
@@ -98,6 +118,13 @@ public final class TerrainRenderer {
 
         RenderSystem.enableDepthTest();
         ((VertexConsumerProvider.Immediate) consumers).draw(RenderLayer.getSolid());
+
+        long now = System.currentTimeMillis();
+        if (drawn > 0 && (lastDrawn < 0 || now - lastLog > LOG_INTERVAL_MS)) {
+            lastLog = now;
+            lastDrawn = drawn;
+            LOGGER.info("[modernterrain] drawing {} section(s), {} in store", drawn, sections.size());
+        }
     }
 
     private static void drawSection(Section section, VertexConsumer buffer, Matrix4f matrix) {
