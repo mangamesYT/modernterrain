@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.mangamesyt'
-version = '1.0.0'
+version = '1.1.0'
 
 repositories {
     mavenCentral()
@@ -14,12 +14,20 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT'
+    // Paper 26.3 API. Since 26.1 the version is <minecraft>.build.<number>,
+    // not <minecraft>-R0.1-SNAPSHOT. The + takes the newest 26.3 build.
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
 }
 
+// Paper 26.x runs on Java 25, so the plugin is built for Java 25 too.
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = '25'
+    targetCompatibility = '25'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
 }
 
 processResources {
