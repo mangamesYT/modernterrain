@@ -59,8 +59,8 @@ plugin only reads the terrain that lies outside y 0..255.
 1. The plugin reads the blocks of each section outside y 0..255.
 2. It writes a palette of block names and 4096 block indices, zlib-compresses
    them, and sends one plugin message per section on `modernterrain:sections`.
-3. The mod inflates the message, maps each block name to a 1.16.5 block, and
-   keeps the section for 15 seconds.
+3. The mod inflates the message, maps each block name to the same stand-in
+   block ViaBackwards uses, and keeps the section for 15 seconds.
 4. The mod draws each section as textured cubes, full bright, up to 8 chunks
    away.
 
@@ -69,8 +69,10 @@ The full wire format is in `plugin/.../SectionPayload.java` and
 
 ## Limits (read this)
 
-- **Blocks the 1.16.5 client does not have are swapped.** Deepslate becomes
-  stone, tuff becomes andesite, calcite becomes diorite, and so on. See
+- **Blocks the 1.16.5 client does not have are swapped.** The mod uses the same
+  stand-in blocks as ViaBackwards, so the overlay looks like the normal world:
+  deepslate becomes blackstone, tuff becomes cobblestone, calcite becomes
+  polished diorite, copper becomes bricks, and so on. See
   `mod/.../BlockMapper.java`.
 - **The terrain is drawn, not simulated.** You cannot stand on it, mine it, or
   hit mobs there. It is a visual overlay. This is a 1.16.5 client limit.
@@ -78,6 +80,8 @@ The full wire format is in `plugin/.../SectionPayload.java` and
   refresh about once a second.
 - The mod draws at most 1024 sections per frame. Use a small
   `view-distance-chunks` value for a slow computer.
+- The plugin skips chunks that are not loaded yet, so it never forces chunk
+  generation and never stalls the server on join.
 - The plugin sends nothing when the world is inside y 0..255, because there is
   nothing extra to send.
 
@@ -87,10 +91,21 @@ ViaBackwards removes everything outside y 0..255 before the packet reaches the
 client, and 1.16.5 stores exactly 16 sections per chunk. The mod can only draw
 data that the server sends on its own channel, so the plugin is required.
 
-## Build checks
+## Checking it works
 
-GitHub Actions builds both projects on every push. See
-`.github/workflows/build.yml`.
+Read the client log (`.minecraft/logs/latest.log`) and look for lines that start
+with `[modernterrain]`:
+
+| Line | Meaning |
+| ---- | ------- |
+| `client ready, listening on` | The mod loaded. |
+| `first message received on` | The server reached the mod. |
+| `first section decoded` | A section arrived and parsed. |
+| `drawing N section(s)` | The mod draws sections, about every 5 seconds. |
+| `draw failed` | Drawing threw an error. Send me that line and the stack trace. |
+
+On the server, the plugin prints `sent N section(s) to <player>` every 10 seconds.
+If it prints `has no ModernTerrain mod`, the client did not register the channel.
 
 ## License
 
