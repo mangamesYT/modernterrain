@@ -10,11 +10,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderType;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.texture.TextureAtlasSprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.math.Vec3d;
@@ -49,7 +49,7 @@ public final class TerrainRenderer {
             {0, 1}, {1, 1}, {1, 0}, {0, 0}
     };
 
-    private static final Map<Block, TextureAtlasSprite> SPRITES = new HashMap<>();
+    private static final Map<Block, Sprite> SPRITES = new HashMap<>();
 
     private TerrainRenderer() {
     }
@@ -70,7 +70,7 @@ public final class TerrainRenderer {
 
         Vec3d camera = context.camera().getPos();
         client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-        VertexConsumer buffer = consumers.getBuffer(RenderType.getSolid());
+        VertexConsumer buffer = consumers.getBuffer(RenderLayer.getSolid());
 
         MatrixStack matrices = context.matrixStack();
         matrices.push();
@@ -97,7 +97,7 @@ public final class TerrainRenderer {
         }
 
         RenderSystem.enableDepthTest();
-        ((VertexConsumerProvider.Immediate) consumers).draw(RenderType.getSolid());
+        ((VertexConsumerProvider.Immediate) consumers).draw(RenderLayer.getSolid());
     }
 
     private static void drawSection(Section section, VertexConsumer buffer, Matrix4f matrix) {
@@ -132,7 +132,7 @@ public final class TerrainRenderer {
 
     private static void addFace(VertexConsumer buffer, Matrix4f matrix, BlockState state,
                                 int x, int y, int z, int face) {
-        TextureAtlasSprite sprite = sprite(state);
+        Sprite sprite = sprite(state);
         float minU = sprite.getMinU();
         float maxU = sprite.getMaxU();
         float minV = sprite.getMinV();
@@ -152,15 +152,15 @@ public final class TerrainRenderer {
             buffer.vertex(matrix, px, py, pz)
                     .color(255, 255, 255, 255)
                     .texture(u, v)
-                    .light(FULL_BRIGHT)
+                    .light(FULL_BRIGHT, FULL_BRIGHT)
                     .normal(normalX, normalY, normalZ)
                     .next();
         }
     }
 
-    private static TextureAtlasSprite sprite(BlockState state) {
+    private static Sprite sprite(BlockState state) {
         Block block = state.getBlock();
-        TextureAtlasSprite sprite = SPRITES.get(block);
+        Sprite sprite = SPRITES.get(block);
         if (sprite == null) {
             sprite = MinecraftClient.getInstance().getBlockRenderManager()
                     .getModel(block.getDefaultState()).getSprite();
