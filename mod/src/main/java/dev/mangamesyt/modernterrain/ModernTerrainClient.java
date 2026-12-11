@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.network.ClientSidePacketRegistry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.world.World;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Client entry point.
@@ -16,20 +18,44 @@ import net.minecraft.world.World;
  */
 public class ModernTerrainClient implements ClientModInitializer {
 
+    public static final Logger LOGGER = LoggerFactory.getLogger("modernterrain");
     public static final Identifier CHANNEL = new Identifier("modernterrain", "sections");
     public static final SectionStore STORE = new SectionStore();
+
+    private static int received;
+    private static int decoded;
+    private static int failed;
 
     @Override
     public void onInitializeClient() {
         ClientSidePacketRegistry.INSTANCE.register(CHANNEL, (context, buffer) -> {
             byte[] data = new byte[buffer.readableBytes()];
             buffer.readBytes(data);
+            received++;
+            if (received == 1) {
+                LOGGER.info("[modernterrain] first message received on {} ({} bytes)", CHANNEL, data.length);
+            }
             // Never parse packets on the network thread.
             context.getTaskQueue().execute(() -> {
                 Section section = SectionDecoder.decode(data);
-                if (section != null) {
-                    STORE.put(section);
+                if (section == null) {
+                    failed++;
+                    if (failed <= 3) {
+                        LOGGER.warn("[modernterrain] could not decode a section ({} bytes, {} of {} failed)",
+                                data.length, failed, received);
+                    }
+                    return;
                 }
+                decoded++;
+                if (decoded == 1) {
+                    LOGGER.info("[modernterrain] first section decoded: chunk {} {} sectionY {}, {} blocks",
+                            section.chunkX, section.chunkZ, section.sectionY, section.blockCount());
+                }
+                if (decoded % 100 == 0) {
+                    LOGGER.info("[modernterrain] received {}, decoded {}, failed {}, store {}",
+                            received, decoded, failed, STORE.size());
+                }
+                STORE.put(section);
             });
         });
 
@@ -43,6 +69,8 @@ public class ModernTerrainClient implements ClientModInitializer {
                 STORE.clear();
             }
         });
+
+        LOGGER.info("[modernterrain] client ready, listening on {}", CHANNEL);
     }
 
     private static RegistryKey<World> dimensionKey;
