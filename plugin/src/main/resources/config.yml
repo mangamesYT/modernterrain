@@ -1,0 +1,9 @@
+# How many sections one player gets per pass.
+# One section is 16x16x16 blocks. 8 is a light load.
+sections-per-tick: 8
+
+# How often a pass runs, in ticks. 20 ticks = 1 second.
+interval-ticks: 20
+
+# How far around a player the plugin sends sections, in chunks.
+view-distance-chunks: 4
