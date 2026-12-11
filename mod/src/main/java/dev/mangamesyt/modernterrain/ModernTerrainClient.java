@@ -7,8 +7,8 @@ import net.fabricmc.fabric.api.network.ClientSidePacketRegistry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.world.World;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Client entry point.
@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
  */
 public class ModernTerrainClient implements ClientModInitializer {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("modernterrain");
+    public static final Logger LOGGER = LogManager.getLogger("modernterrain");
     public static final Identifier CHANNEL = new Identifier("modernterrain", "sections");
     public static final SectionStore STORE = new SectionStore();
 
