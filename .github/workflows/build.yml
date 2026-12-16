@@ -140,6 +140,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ! gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release create v1.1.0 --title "Modern Terrain Bridge 1.1.0" --notes-file publishing/changelog-1.1.0.md
+            gh release create v1.1.0 --title "Modern Terrain Bridge 1.1.0" --notes "ModernTerrainBridge 1.1.0 for Paper 26.3. Sends terrain below y=0 and above y=255 to ModernTerrain clients."
           fi
           gh release upload v1.1.0 plugin/build/libs/*.jar --clobber
