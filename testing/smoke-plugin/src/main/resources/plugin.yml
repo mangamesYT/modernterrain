@@ -1,0 +1,7 @@
+name: ModernTerrainSmokeTest
+main: dev.mangamesyt.modernterrain.smoke.SmokeTest
+version: '1.0.0'
+api-version: '26.3'
+depend: [ModernTerrainBridge]
+description: Runs checks against ModernTerrainBridge on a real Paper server.
+author: mangamesYT
