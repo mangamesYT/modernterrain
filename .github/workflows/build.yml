@@ -56,3 +56,60 @@ jobs:
           name: modernterrain-bridge
           path: plugin/build/libs/*.jar
           if-no-files-found: ignore
+
+  smoke:
+    name: smoke test (real Paper 26.3 server)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+
+      - name: Build plugin
+        working-directory: plugin
+        run: gradle jar --no-daemon --stacktrace
+
+      - name: Build smoke test plugin
+        working-directory: testing/smoke-plugin
+        run: gradle jar --no-daemon --stacktrace
+
+      - name: Download Paper 26.3 build 273
+        run: |
+          curl -fL --retry 3 -A "modernterrain-smoke-test/1.0 (https://github.com/mangamesYT/modernterrain)" \
+            -o paper.jar \
+            "https://fill-data.papermc.io/v1/objects/2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364/paper-26.3-273.jar"
+          echo "2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364  paper.jar" | sha256sum -c -
+
+      - name: Run server with plugin
+        run: |
+          mkdir -p server/plugins
+          mv paper.jar server/
+          echo "eula=true" > server/eula.txt
+          cp plugin/build/libs/*.jar server/plugins/
+          cp testing/smoke-plugin/build/libs/*.jar server/plugins/
+          cd server
+          timeout 300 java -Xms1G -Xmx2G -jar paper.jar --nogui > server.log 2>&1 || true
+          echo "--- plugin lines ---"
+          grep -E "ModernTerrain|modernterrain|SMOKE TEST" server.log || true
+          echo "--- last 40 lines ---"
+          tail -n 40 server.log
+
+      - name: Check results
+        run: |
+          grep -q "ModernTerrainBridge enabled on channel modernterrain:sections" server/server.log
+          grep -q "SMOKE TEST PASSED" server/server.log
+          ! grep -q "SMOKE TEST FAILED" server/server.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-server-log
+          path: server/server.log
+          if-no-files-found: ignore
