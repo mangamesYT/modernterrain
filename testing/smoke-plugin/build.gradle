@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.mangamesyt'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
+    // The plugin under test. Its jar is built first by the smoke workflow.
+    compileOnly fileTree('../../plugin/build/libs') {
+        include '*.jar'
+    }
+}
+
+java {
+    sourceCompatibility = '25'
+    targetCompatibility = '25'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
